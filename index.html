@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UptimeGuard — Monitoring API 24/7, Alert via Telegram</title>
+<meta name="description" content="Monitor API & website Anda 24/7. Notifikasi instan via Telegram saat down. Mulai Rp 49.000/bulan. Gratis 14 hari trial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #10B981;
+  --primary-dark: #059669;
+  --primary-light: #34D399;
+  --accent: #F59E0B;
+  --dark: #0F172A;
+  --dark-2: #1E293B;
+  --text: #334155;
+  --text-light: #64748B;
+  --bg: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --gradient-1: linear-gradient(135deg, #10B981 0%, #34D399 50%, #6EE7B7 100%);
+  --gradient-2: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+  --gradient-hero: linear-gradient(160deg, #0F172A 0%, #1E293B 40%, #064E3B 100%);
+  --danger: #EF4444;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+  --shadow-glow: 0 0 60px rgba(16,185,129,0.2);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  color: var(--text); background: var(--bg);
+  line-height: 1.7; overflow-x: hidden;
+}
+
+/* Nav */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(16,185,129,0.08);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 20px;
+  color: var(--primary-dark); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo .pulse {
+  width: 10px; height: 10px; background: var(--primary);
+  border-radius: 50%; animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+}
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links a {
+  color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--primary); }
+.nav-cta {
+  background: var(--gradient-1); color: var(--dark) !important;
+  padding: 10px 24px; border-radius: 100px;
+  text-decoration: none; font-weight: 700; font-size: 14px;
+  transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(16,185,129,0.4); }
+
+/* Hero */
+.hero {
+  background: var(--gradient-hero);
+  padding: 140px 24px 100px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 30% 50%, rgba(16,185,129,0.12) 0%, transparent 50%),
+              radial-gradient(circle at 70% 50%, rgba(245,158,11,0.08) 0%, transparent 50%);
+  animation: heroFloat 20s ease-in-out infinite;
+}
+@keyframes heroFloat { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-2%,-1%); } }
+.hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  color: var(--primary-light); padding: 8px 20px; border-radius: 100px;
+  font-size: 13px; font-weight: 600; margin-bottom: 32px; backdrop-filter: blur(10px);
+}
+.hero-badge .dot { width: 8px; height: 8px; background: #34D399; border-radius: 50%; }
+.hero h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(32px, 5.5vw, 56px);
+  font-weight: 900; color: white; line-height: 1.15;
+  margin-bottom: 24px; letter-spacing: -0.02em;
+}
+.hero h1 .highlight {
+  background: linear-gradient(135deg, #34D399 0%, #10B981 50%, #6EE7B7 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p {
+  font-size: clamp(16px, 2.2vw, 20px);
+  color: rgba(255,255,255,0.65); max-width: 600px;
+  margin: 0 auto 40px; line-height: 1.7;
+}
+.hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+.btn-primary {
+  background: var(--gradient-1); color: var(--dark) !important;
+  padding: 16px 40px; border-radius: 100px;
+  text-decoration: none; font-weight: 700; font-size: 16px;
+  transition: all 0.3s ease; box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(16,185,129,0.4); }
+.btn-secondary {
+  background: rgba(255,255,255,0.08); color: white !important;
+  padding: 16px 40px; border-radius: 100px;
+  text-decoration: none; font-weight: 600; font-size: 16px;
+  transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.15); }
+.hero-stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+.stat-item { text-align: center; }
+.stat-number { font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 800; color: white; }
+.stat-label { font-size: 12px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+.hero-demo {
+  margin-top: 60px; max-width: 600px; margin-left: auto; margin-right: auto;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 20px 24px; backdrop-filter: blur(10px);
+  text-align: left; font-family: 'Courier New', monospace; font-size: 13px;
+  color: rgba(255,255,255,0.7); line-height: 1.8;
+}
+.demo-header { color: rgba(255,255,255,0.3); margin-bottom: 8px; }
+.demo-ok { color: #34D399; }
+.demo-fail { color: #F87171; }
+.demo-time { color: rgba(255,255,255,0.4); }
+
+/* Section common */
+.section { padding: 100px 24px; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(16,185,129,0.08); color: var(--primary-dark);
+  padding: 6px 16px; border-radius: 100px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Inter', sans-serif; font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; color: var(--dark); line-height: 1.2; margin-bottom: 16px; letter-spacing: -0.02em;
+}
+.section-subtitle { font-size: 18px; color: var(--text-light); max-width: 600px; line-height: 1.7; }
+.section-center { text-align: center; }
+.section-center .section-label { display: inline-flex; }
+.section-center .section-subtitle { margin: 0 auto; }
+
+/* Problem */
+.problem { background: white; }
+.problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 48px; }
+.problem-card {
+  background: var(--bg); border-radius: 20px; padding: 32px;
+  border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s ease;
+}
+.problem-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.problem-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  margin-bottom: 20px;
+}
+.problem-icon.red { background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%); }
+.problem-icon.orange { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); }
+.problem-card h3 { font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+.problem-card p { font-size: 15px; color: var(--text-light); line-height: 1.6; }
+
+/* How it works */
+.how { background: var(--bg); }
+.how-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 48px; }
+.how-step { text-align: center; }
+.how-num {
+  width: 64px; height: 64px; border-radius: 20px;
+  background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 800; color: var(--dark);
+  margin: 0 auto 20px; box-shadow: 0 4px 16px rgba(16,185,129,0.2);
+}
+.how-step h3 { font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+.how-step p { font-size: 14px; color: var(--text-light); line-height: 1.6; }
+
+/* Features */
+.features { background: white; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 48px; }
+.feature-card {
+  background: var(--bg); border-radius: 20px; padding: 32px;
+  border: 1px solid rgba(16,185,129,0.06); transition: all 0.3s ease;
+}
+.feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+.feature-card h3 {
+  font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700;
+  color: var(--dark); margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+}
+.feature-card p { font-size: 14px; color: var(--text-light); line-height: 1.7; }
+
+/* Pricing */
+.pricing { background: var(--bg); }
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px; max-width: 1000px; margin: 48px auto 0;
+}
+.pricing-card {
+  background: white; border-radius: 24px; padding: 40px 32px;
+  border: 2px solid rgba(0,0,0,0.05); text-align: center;
+  transition: all 0.3s ease; position: relative;
+}
+.pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+.pricing-card.popular {
+  border-color: var(--primary); box-shadow: var(--shadow-glow); transform: scale(1.03);
+}
+.pricing-card.popular:hover { transform: scale(1.03) translateY(-4px); }
+.popular-badge {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: var(--gradient-1); color: var(--dark);
+  padding: 6px 20px; border-radius: 100px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.pricing-name { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700; color: var(--dark); }
+.pricing-price {
+  font-family: 'Inter', sans-serif; font-size: 48px; font-weight: 900;
+  color: var(--dark); margin: 16px 0;
+}
+.pricing-price .currency { font-size: 24px; vertical-align: super; }
+.pricing-price .period { font-size: 14px; color: var(--text-light); font-weight: 400; }
+.pricing-desc { font-size: 14px; color: var(--text-light); margin-bottom: 24px; }
+.pricing-features { list-style: none; text-align: left; margin-bottom: 32px; }
+.pricing-features li {
+  padding: 10px 0; font-size: 14px; color: var(--text);
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  display: flex; align-items: center; gap: 10px;
+}
+.pricing-features li .check { color: var(--primary); font-weight: 700; }
+.pricing-features li .star { color: var(--accent); }
+.pricing-btn {
+  display: block; width: 100%; padding: 14px;
+  border-radius: 100px; text-decoration: none;
+  font-weight: 700; font-size: 15px;
+  transition: all 0.3s ease; text-align: center;
+}
+.pricing-btn-outline { border: 2px solid var(--primary); color: var(--primary) !important; }
+.pricing-btn-outline:hover { background: var(--primary); color: white !important; }
+.pricing-btn-fill { background: var(--gradient-1); color: var(--dark) !important; box-shadow: 0 4px 16px rgba(16,185,129,0.3); }
+.pricing-btn-fill:hover { box-shadow: 0 8px 32px rgba(16,185,129,0.4); transform: translateY(-1px); }
+.trial-note { text-align: center; margin-top: 32px; font-size: 14px; color: var(--text-light); }
+.trial-note strong { color: var(--primary-dark); }
+
+/* Testimonials */
+.testimonials { background: var(--dark); color: white; }
+.testimonials .section-label { background: rgba(255,255,255,0.1); color: var(--primary-light); }
+.testimonials .section-title { color: white; }
+.testimonials .section-subtitle { color: rgba(255,255,255,0.6); }
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 48px; }
+.testimonial-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px; padding: 32px; backdrop-filter: blur(10px);
+}
+.testimonial-stars { color: var(--accent); font-size: 16px; margin-bottom: 16px; letter-spacing: 2px; }
+.testimonial-text {
+  font-size: 15px; line-height: 1.8; color: rgba(255,255,255,0.8);
+  margin-bottom: 24px; font-style: italic;
+}
+.testimonial-author { display: flex; align-items: center; gap: 12px; }
+.testimonial-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: var(--dark);
+}
+.testimonial-name { font-weight: 600; font-size: 14px; color: white; }
+.testimonial-role { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+/* FAQ */
+.faq { background: white; }
+.faq-list { max-width: 720px; margin: 48px auto 0; }
+.faq-item {
+  border: 1px solid rgba(0,0,0,0.08); border-radius: 16px;
+  margin-bottom: 12px; overflow: hidden; transition: all 0.3s ease;
+}
+.faq-item:hover { border-color: var(--primary-light); }
+.faq-question {
+  padding: 20px 24px; font-family: 'Inter', sans-serif;
+  font-size: 16px; font-weight: 600; color: var(--dark);
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  background: none; border: none; width: 100%; text-align: left; gap: 16px;
+}
+.faq-question:hover { color: var(--primary); }
+.faq-toggle { font-size: 20px; color: var(--primary); transition: transform 0.3s ease; flex-shrink: 0; }
+.faq-item.active .faq-toggle { transform: rotate(45deg); }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+.faq-item.active .faq-answer { max-height: 200px; padding: 0 24px 20px; }
+.faq-answer p { font-size: 15px; color: var(--text-light); line-height: 1.7; }
+
+/* CTA */
+.cta-section {
+  background: var(--gradient-hero); padding: 100px 24px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(16,185,129,0.15) 0%, transparent 50%);
+}
+.cta-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+.cta-section h2 {
+  font-family: 'Inter', sans-serif; font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; color: white; margin-bottom: 16px; line-height: 1.2;
+}
+.cta-section p { font-size: 18px; color: rgba(255,255,255,0.65); margin-bottom: 40px; line-height: 1.7; }
+.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+.cta-guarantee { display: flex; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,0.4); font-size: 14px; }
+
+/* Footer */
+.footer { background: var(--dark); padding: 40px 24px; text-align: center; }
+.footer p { color: rgba(255,255,255,0.35); font-size: 14px; }
+
+@media (max-width: 768px) {
+  .hero { padding: 120px 20px 80px; }
+  .hero h1 { font-size: 32px; }
+  .hero-stats { gap: 24px; }
+  .stat-number { font-size: 24px; }
+  .hero-demo { font-size: 11px; }
+  .section { padding: 60px 20px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pricing-card.popular { transform: none; }
+  .pricing-card.popular:hover { transform: translateY(-4px); }
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+.fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo"><span class="pulse"></span> UptimeGuard</a>
+    <div class="nav-links">
+      <a href="#features">Fitur</a>
+      <a href="#pricing">Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Mulai Trial Gratis →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Micro-SaaS Uptime Monitoring — Buat Developer, Untuk Developer</div>
+    <h1>Stop Tidur Nyenyak.<br><span class="highlight"> Pantau API Anda 24/7.</span></h1>
+    <p>Monitoring uptime real-time dengan notifikasi instan via Telegram. Tidak perlu instalasi. Tidak perlu tim DevOps. Cukup daftar, tambah endpoint, selesai.</p>
+    <div class="hero-buttons">
+      <a href="#pricing" class="btn-primary">🚀 Mulai Trial 14 Hari Gratis</a>
+      <a href="#how" class="btn-secondary">Lihat Cara Kerja ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-number">99.9%</div><div class="stat-label">Uptime Kami</div></div>
+      <div class="stat-item"><div class="stat-number">30s</div><div class="stat-label">Interval Monitor</div></div>
+      <div class="stat-item"><div class="stat-number">&lt;10s</div><div class="stat-label">Waktu Notifikasi</div></div>
+      <div class="stat-item"><div class="stat-number">14</div><div class="stat-label">Hari Free Trial</div></div>
+    </div>
+    <div class="hero-demo">
+      <div class="demo-header">📱 Telegram Alert Preview</div>
+      <div><span class="demo-fail">🔴 [DOWN]</span> api.toko-kamu.com mengalami downtime</div>
+      <div class="demo-time">&nbsp;&nbsp;Waktu: 14:23:05 WIB | Response: Timeout setelah 10 detik</div>
+      <div class="demo-time">&nbsp;&nbsp;Endpoint: https://api.toko-kamu.com/health</div>
+      <br>
+      <div><span class="demo-ok">🟢 [RECOVERED]</span> api.toko-kamu.com kembali online</div>
+      <div class="demo-time">&nbsp;&nbsp;Waktu: 14:25:12 WIB | Response: 234ms | Downtime: 2 menit 7 detik</div>
+    </div>
+  </div>
+</section>
+
+<section class="section problem" id="problem">
+  <div class="section-inner">
+    <div class="section-label">😤 Masalah</div>
+    <h2 class="section-title">Familiar dengan Ini?</h2>
+    <p class="section-subtitle">Jika Anda pernah mengalami salah satu dari ini, Anda tidak sendirian.</p>
+    <div class="problem-grid">
+      <div class="problem-card fade-up">
+        <div class="problem-icon red">😱</div>
+        <h3>Customer Complain Dulu Baru Tahu API Down</h3>
+        <p>Anda tidak tiba-tiba sadar API Anda down sampai customer yang frustrasi memberitahu. Sudah terlalu terlambat.</p>
+      </div>
+      <div class="problem-card fade-up">
+        <div class="problem-icon red">💸</div>
+        <h3>Revenue Hilang Saat Downtime</h3>
+        <p>Setiap menit downtime = kehilangan transaksi. Untuk e-commerce dengan Rp 50 juta/hari, 1 jam downtime = Rp 2.5 juta lenyap.</p>
+      </div>
+      <div class="problem-card fade-up">
+        <div class="problem-icon orange">😴</div>
+        <h3>Bangun Tengah Malam Karena Insiden</h3>
+        <p>Jam 3 pagi, handphone berdering. API payment gateway down. Anda harus bangun dan fix masalah sendirian.</p>
+      </div>
+      <div class="problem-card fade-up">
+        <div class="problem-icon orange">🤷</div>
+        <h3>Tool Monitoring Terlalu Mahal &amp; Rumit</h3>
+        <p>Datadog, Pingdom, New Relic — harganya ribuhan dollar, konfigurasinya kompleks. Anda butuh yang simpel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section how" id="how">
+  <div class="section-inner">
+    <div class="section-label section-center">⚡ Cara Kerja</div>
+    <h2 class="section-title section-center">Mulai dalam 3 Langkah</h2>
+    <p class="section-subtitle section-center">Tanpa instalasi server. Tanpa konfigurasi ribet. Cukup daftar dan monitor.</p>
+    <div class="how-steps">
+      <div class="how-step fade-up">
+        <div class="how-num">1</div>
+        <h3>Daftar</h3>
+        <p>Buat akun di UptimeGuard. Gratis 14 hari tanpa kartu kredit.</p>
+      </div>
+      <div class="how-step fade-up">
+        <div class="how-num">2</div>
+        <h3>Tambah Endpoint</h3>
+        <p>Masukkan URL API/website yang ingin dimonitor. Bisa sekaligus banyak endpoint.</p>
+      </div>
+      <div class="how-step fade-up">
+        <div class="how-num">3</div>
+        <h3>Connect Telegram</h3>
+        <p>Link akun Telegram Anda. Notifikasi down/up akan dikirim langsung.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section features" id="features">
+  <div class="section-inner">
+    <div class="section-label">✨ Fitur</div>
+    <h2 class="section-title">Semua yang Anda Butuhkan</h2>
+    <p class="section-subtitle">Lengkapi fitur monitoring tanpa kompleksitas yang tidak perlu.</p>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <h3>🔍 Monitoring Real-Time</h3>
+        <p>Cek uptime setiap 30 detik hingga 5 menit. Support HTTP/HTTPS dengan custom headers dan authentication.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <h3>📱 Notifikasi Telegram</h3>
+        <p>Alert instan via Telegram bot. Pesan status DOWN, RECOVERED, dan response time. Bisa juga via Discord webhook.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <h3>📊 Dashboard</h3>
+        <p>Lihat semua endpoint dalam satu tempat. Uptime percentage, response time history, export data ke CSV.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <h3>🔒 SSL Monitoring</h3>
+        <p>Tracking SSL certificate expiry. Notifikasi 30 hari dan 7 hari sebelum habis. Jangan sampai customer melihat warning.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <h3>🏷️ Multi-Endpoint</h3>
+        <p>Monitor ratusan endpoint dalam satu akun. Grouping per project/layanan. Status aggregate per group.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <h3>🌐 Status Page</h3>
+        <p>Public status page untuk customer Anda. Custom domain &amp. Branding dengan logo perusahaan (Paket Pro &amp; Business).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pricing" id="pricing">
+  <div class="section-inner">
+    <div class="section-label">💰 Harga</div>
+    <h2 class="section-title section-center">Pilih Paket yang Sesuai</h2>
+    <p class="section-subtitle section-center">Harga dalam Rupiah. Payment gateway lokal. Gratis 14 hari trial untuk semua paket.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-up">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price"><span class="currency">Rp</span>49K<span class="period">/ bulan</span></div>
+        <p class="pricing-desc">Untuk personal project dan kecil</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 5 endpoints</li>
+          <li><span class="check">✓</span> Monitoring setiap 5 menit</li>
+          <li><span class="check">✓</span> Notifikasi Telegram</li>
+          <li><span class="check">✓</span> Dashboard dasar</li>
+          <li><span class="check">✓</span> SSL monitoring</li>
+        </ul>
+        <a href="#" class="pricing-btn pricing-btn-outline">Mulai Trial Gratis</a>
+      </div>
+      <div class="pricing-card popular fade-up">
+        <div class="popular-badge">⭐ Paling Laris</div>
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price"><span class="currency">Rp</span>149K<span class="period">/ bulan</span></div>
+        <p class="pricing-desc">Untuk startup dan tim aktif</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 20 endpoints</li>
+          <li><span class="check">✓</span> Monitoring setiap 1 menit</li>
+          <li><span class="check">✓</span> Telegram + Discord</li>
+          <li><span class="check">✓</span> Dashboard lengkap + export</li>
+          <li><span class="check">✓</span> SSL monitoring</li>
+          <li><span class="star">★</span> Status page</li>
+        </ul>
+        <a href="#" class="pricing-btn pricing-btn-fill">Mulai Trial Gratis</a>
+      </div>
+      <div class="pricing-card fade-up">
+        <div class="pricing-name">Business</div>
+        <div class="pricing-price"><span class="currency">Rp</span>399K<span class="period">/ bulan</span></div>
+        <p class="pricing-desc">Untuk enterprise dan agency</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited endpoints</li>
+          <li><span class="check">✓</span> Monitoring setiap 30 detik</li>
+          <li><span class="check">✓</span> Multi-channel notifications</li>
+          <li><span class="check">✓</span> Advanced analytics</li>
+          <li><span class="check">✓</span> Custom branding</li>
+          <li><span class="star">★</span> Priority support</li>
+          <li><span class="star">★</span> Custom domain status page</li>
+        </ul>
+        <a href="#" class="pricing-btn pricing-btn-outline">Mulai Trial Gratis</a>
+      </div>
+    </div>
+    <p class="trial-note">🎁 <strong>14 hari free trial</strong> untuk semua paket. Tanpa kartu kredit. Batalkan kapan saja.</p>
+  </div>
+</section>
+
+<section class="section testimonials" id="testimonials">
+  <div class="section-inner">
+    <div class="section-label">💬 Testimoni</div>
+    <h2 class="section-title">Apa Kata Mereka?</h2>
+    <p class="section-subtitle">Developer dan startup yang sudah menggunakan UptimeGuard.</p>
+    <div class="testimonials-grid">
+      <div class="testimonial-card fade-up">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Sejak pakai UptimeGuard, saya tidak pernah lagi dapat complain dari customer soal API down. Notifikasi Telegram-nya instan — saya tahu masalah sebelum customer."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">A</div>
+          <div>
+            <div class="testimonial-name">Andi Prasetyo</div>
+            <div class="testimonial-role">CTO, Startup Fintech Jakarta</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-up">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Saya dulu pakai Pingdom yang $29/bulan. UptimeGuard Pro Rp 149K lebih murah dan notifikasi via Telegram jauh lebih praktis. Pindah permanen."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">R</div>
+          <div>
+            <div class="testimonial-name">Rizky Firmansyah</div>
+            <div class="testimonial-role">Freelance Full-Stack Developer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card fade-up">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"SSL monitoring-nya menyelamatkan kami! Dapat notifikasi 30 hari sebelum SSL expire. Sebelum ini, kami pernahalnya down karena SSL habis."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">D</div>
+          <div>
+            <div class="testimonial-name">Dewi Lestari</div>
+            <div class="testimonial-role">Founder, E-commerce Lokal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section faq" id="faq">
+  <div class="section-inner">
+    <div class="section-label">❓ FAQ</div>
+    <h2 class="section-title section-center">Pertanyaan yang Sering Ditanyakan</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Apakah bisa untuk website, bukan cuma API?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>Bisa! UptimeGuard monitor endpoint HTTP/HTTPS. Website Anda yang penting bisa diakses via HTTP — itu termasuk. Baik API, website statis, atau web app.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Bagaimana kalau server UptimeGuard sendiri down?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>UptimeGuard di-deploy di cloud (AWS/DigitalOcean) dengan multi-region setup. Uptime kami sendiri 99.9%+. Kami juga monitor diri kami sendiri!</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Apakah ada free trial?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>Ya, 14 hari free trial untuk semua paket. Tidak perlu kartu kredit. Daftar langsung bisa pakai semua fitur.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Bisa downgrade atau upgrade paket?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>Bisa, kapan saja. Prorated billing — Anda hanya bayar selisih. Downgrade langsung efektif di billing cycle berikutnya.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Mengapa tidak pakai UptimeRobot atau Pingdom?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>UptimeGuard dibuat khusus untuk kebutuhan developer Indonesia: harga dalam Rupiah, notifikasi via Telegram (yang semua orang pakai), payment gateway lokal (Midtrans/Xendit), dan customer service dalam Bahasa Indonesia. Harga juga lebih terjangkau.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">Seberapa cepat notifikasi dikirim?<span class="faq-toggle">+</span></button>
+        <div class="faq-answer"><p>Rata-rata kurang dari 10 detik setelah endpoint terdeteksi down. Kami menggunakan queue system yang scalable untuk memastikan notifikasi selalu cepat.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-content">
+    <h2>Siap Memonitor API Anda?</h2>
+    <p>Mulai trial 14 hari gratis. Tanpa kartu kredit. Tanpa komitmen. Batalkan kapan saja.</p>
+    <div class="cta-buttons">
+      <a href="#pricing" class="btn-primary">🚀 Mulai Trial Gratis Sekarang</a>
+      <a href="#faq" class="btn-secondary">Ada Pertanyaan?</a>
+    </div>
+    <div class="cta-guarantee"><span>🛡️</span><span>14 hari gratis • Tanpa kartu kredit • Batalkan kapan saja</span></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>© 2026 UptimeGuard — Micro-SaaS Uptime Monitoring untuk Developer Indonesia.</p>
+  <p style="margin-top:8px; font-size:13px;">Dibuat oleh developer, untuk developer. ❤️</p>
+</footer>
+
+<script>
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const isActive = item.classList.contains('active');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+  if (!isActive) item.classList.add('active');
+}
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.nav');
+  nav.style.boxShadow = window.scrollY > 50 ? '0 2px 20px rgba(0,0,0,0.1)' : 'none';
+});
+</script>
+</body>
+</html>
